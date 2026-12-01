@@ -1,20 +1,116 @@
-<app-menu [activo]="3"></app-menu>
+<app-menu [activo]="4"></app-menu>
 <div class="container">
-  <h1 class="my-4">Órdenes de Servicio</h1>
-  @if (mensaje(); as texto) {
-    <div class="alert alert-danger">{{ texto }}</div>
+  <h1 class="my-4">Servicios</h1>
+  @if (mensaje(); as aviso) {
+    <div
+      class="alert"
+      [class.alert-success]="aviso.tipo === 'success'"
+      [class.alert-danger]="aviso.tipo === 'danger'"
+      role="alert"
+    >
+      {{ aviso.texto }}
+    </div>
   }
+  <div class="alert alert-warning" role="note">
+    La fecha de salida y los cambios de estado se guardan localmente hasta que el servidor proporcione endpoints de actualización.
+  </div>
   @if (lista) {
     <div class="d-flex justify-content-end">
-      <button class="btn btn-success" (click)="mostrar()">Nuevo</button>
+      <button
+        class="btn btn-success"
+        (click)="mostrar()"
+        [disabled]="cargando() || vehiculos().length === 0 || mecanicos().length === 0"
+      >
+        Nuevo servicio
+      </button>
     </div>
-    <hr>
-    <app-tabla [data]="data()" [columns]="columnas"></app-tabla>
+    <hr />
+    @if (cargando()) {
+      <p role="status">Cargando servicios...</p>
+    }
+    @if (!cargando() && vehiculos().length === 0) {
+      <div class="alert alert-info" role="note">
+        Registra primero un vehículo para poder asociarlo a un servicio.
+      </div>
+    }
+    @if (!cargando() && mecanicos().length === 0) {
+      <div class="alert alert-info" role="note">
+        La API no devuelve mecánicos disponibles; no es posible asignar un responsable.
+      </div>
+    }
+    @if (vehiculos().length > 0) {
+      <div class="mb-3">
+        <label for="filtroVehiculo" class="form-label">Consultar servicios por vehículo</label>
+        <select
+          id="filtroVehiculo"
+          class="form-select"
+          [value]="vehiculoSeleccionado()"
+          (change)="seleccionarVehiculo($event)"
+        >
+          <option value="">Todos los vehículos</option>
+          @for (vehiculo of vehiculos(); track $index) {
+            <option [value]="vehiculo.id">
+              {{ vehiculo.marca }} {{ vehiculo.modelo }} (#{{ vehiculo.id }})
+            </option>
+          }
+        </select>
+      </div>
+    }
+    @if (cerrandoServicio() !== null) {
+      <div class="card mb-3">
+        <div class="card-body">
+          <h2 class="h6">Registrar salida del servicio #{{ cerrandoServicio() }}</h2>
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="fechaSalida" class="form-label">Fecha de salida</label>
+              <input
+                id="fechaSalida"
+                class="form-control"
+                type="date"
+                [value]="fechaSalida()"
+                (input)="fechaSalida.set($any($event.target).value)"
+              />
+            </div>
+            <div class="col-md-4">
+              <label for="estadoCierre" class="form-label">Estado</label>
+              <select
+                id="estadoCierre"
+                class="form-select"
+                [value]="estadoCierre()"
+                (change)="estadoCierre.set($any($event.target).value)"
+              >
+                <option value="en reparación">En reparación</option>
+                <option value="finalizado">Finalizado</option>
+                <option value="entregado">Entregado</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <button class="btn btn-success me-2" type="button" (click)="guardarSalida()">Guardar salida</button>
+              <button class="btn btn-secondary" type="button" (click)="cancelarCierre()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+    <app-tabla
+      [data]="serviciosFiltrados()"
+      [columns]="columnas"
+      [actionTemplate]="accionesServicio"
+    ></app-tabla>
+    <ng-template #accionesServicio let-servicio>
+      <button class="btn btn-sm btn-primary" type="button" (click)="iniciarCierre(servicio)">
+        Registrar salida
+      </button>
+    </ng-template>
   } @else {
     <div class="d-flex justify-content-start">
       <button class="btn btn-primary" (click)="mostrar()">Regresar</button>
     </div>
-    <hr>
-    <app-formulario [fields]="campos" (submitForm)="guardar($event)"></app-formulario>
+    <hr />
+    <app-formulario
+      [fields]="campos()"
+      [resetKey]="resetKey()"
+      (submitForm)="guardar($event)"
+    ></app-formulario>
   }
 </div>

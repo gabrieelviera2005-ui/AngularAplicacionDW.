@@ -1,0 +1,23 @@
+<app-menu [activo]="2"></app-menu>
+<div class="container">
+  <h1 class="my-4">Registrar cliente</h1>
+  @if (mensaje(); as aviso) {
+    <div
+      class="alert"
+      [class.alert-success]="aviso.tipo === 'success'"
+      [class.alert-warning]="aviso.tipo === 'warning'"
+      [class.alert-danger]="aviso.tipo === 'danger'"
+      role="alert"
+    >
+      {{ aviso.texto }}
+    </div>
+  }
+  <div class="alert alert-info" role="note">
+    La API permite registrar clientes, pero no ofrece un endpoint para consultar la lista.
+  </div>
+  <app-formulario
+    [fields]="campos"
+    [resetKey]="resetKey()"
+    (submitForm)="guardar($event)"
+  ></app-formulario>
+</div>

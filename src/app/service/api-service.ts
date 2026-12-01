@@ -1,75 +1,103 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { map } from 'rxjs';
+
+export type ApiId = number | string;
+export type FormData = Record<string, string | number | null>;
 
 export interface MecanicoRegistro {
   [key: string]: unknown;
-  id: string | number;
+  id: ApiId;
   nombre: string;
   apellido: string;
-  telefono?: string;
-  codigo?: string;
-  horas?: number;
-  especialidad?: string;
-  id_especialidad?: number;
-  disponible?: boolean;
-}
-
-export interface Especialidad {
-  id: string | number;
-  nombre: string;
+  telefono: string;
 }
 
 export interface VehiculoRegistro {
   [key: string]: unknown;
-  id: number;
-  placa: string;
+  id: ApiId;
   marca: string;
   modelo: string;
+  anho: number | string;
+  id_cliente: ApiId;
 }
 
-export interface OrdenRegistro {
+export interface ServicioRegistro {
   [key: string]: unknown;
-  id: number;
-  vehiculo: string;
-  mecanico: string;
+  id: ApiId;
+  id_vehiculo?: ApiId;
+  id_mecanico?: ApiId;
+  costo: number | string;
   descripcion: string;
   estado: string;
+  fecha_ingreso?: string;
+  fecha_salida?: string | null;
+}
+
+function readApiId(record: Record<string, unknown>, ...keys: string[]): ApiId | undefined {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === 'string' || typeof value === 'number') {
+      return value;
+    }
+  }
+  return undefined;
+}
+
+function readApiText(record: Record<string, unknown>, ...keys: string[]): string | undefined {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === 'string') {
+      return value;
+    }
+  }
+  return undefined;
 }
 
 @Injectable({ providedIn: 'root' })
 export class ApiServiceTs {
-  private readonly apiUrl = 'http://localhost:3000/api/';
+  private readonly apiUrl = 'http://vmi3607581.contaboserver.net/taller';
   private readonly http = inject(HttpClient);
 
   getMecanicos() {
-    return this.http.get<MecanicoRegistro[]>(this.apiUrl + 'mecanicos');
+    return this.http.get<MecanicoRegistro[]>(`${this.apiUrl}/lista`);
   }
 
-  getEspecialidades() {
-    return this.http.get<Especialidad[]>(this.apiUrl + 'especialidades');
-  }
-
-  guardarMecanico(datos: Record<string, unknown>) {
-    return this.http.post(this.apiUrl + 'mecanicos', datos);
-  }
-
-  eliminarMecanico(id: string | number) {
-    return this.http.delete(this.apiUrl + 'mecanicos/' + id);
+  guardarCliente(datos: FormData) {
+    return this.http.post<unknown>(`${this.apiUrl}/nuevo_cliente`, datos);
   }
 
   getVehiculos() {
-    return this.http.get<VehiculoRegistro[]>(this.apiUrl + 'vehiculos');
+    return this.http.get<VehiculoRegistro[]>(`${this.apiUrl}/vehiculos`);
   }
 
-  guardarVehiculo(datos: Record<string, unknown>) {
-    return this.http.post<VehiculoRegistro>(this.apiUrl + 'vehiculos', datos);
+  guardarVehiculo(datos: FormData) {
+    return this.http.post<unknown>(`${this.apiUrl}/nuevo_vehiculo`, datos);
   }
 
-  getOrdenes() {
-    return this.http.get<OrdenRegistro[]>(this.apiUrl + 'ordenes');
+  getServicios() {
+    return this.http.get<ServicioRegistro[]>(`${this.apiUrl}/servicios`).pipe(
+      map((servicios) =>
+        servicios.map((servicio) => {
+          const id = readApiId(servicio, 'id');
+          if (id === undefined) {
+            throw new Error('La API devolvió un servicio sin identificador.');
+          }
+
+          return {
+            ...servicio,
+            id,
+            id_vehiculo: readApiId(servicio, 'id_vehiculo', 'idvehículo', 'idvehiculo'),
+            id_mecanico: readApiId(servicio, 'id_mecanico', 'idmecanico'),
+            fecha_ingreso: readApiText(servicio, 'fecha_ingreso', 'fechaingreso'),
+            fecha_salida: readApiText(servicio, 'fecha_salida', 'fechasalida') ?? null,
+          };
+        })
+      )
+    );
   }
 
-  guardarOrden(datos: Record<string, unknown>) {
-    return this.http.post<OrdenRegistro>(this.apiUrl + 'ordenes', datos);
+  guardarServicio(datos: FormData) {
+    return this.http.post<unknown>(`${this.apiUrl}/nuevo_servicio`, datos);
   }
 }

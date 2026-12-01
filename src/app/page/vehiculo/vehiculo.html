@@ -1,20 +1,38 @@
-<app-menu [activo]="2"></app-menu>
+<app-menu [activo]="3"></app-menu>
 <div class="container">
   <h1 class="my-4">Vehículos</h1>
-  @if (mensaje(); as texto) {
-    <div class="alert alert-danger">{{ texto }}</div>
+  @if (mensaje(); as aviso) {
+    <div
+      class="alert"
+      [class.alert-success]="aviso.tipo === 'success'"
+      [class.alert-danger]="aviso.tipo === 'danger'"
+      role="alert"
+    >
+      {{ aviso.texto }}
+    </div>
   }
+  <div class="alert alert-info" role="note">
+    La API no ofrece una lista de clientes. Registra primero el cliente y usa su ID existente; los
+    IDs inválidos son rechazados.
+  </div>
   @if (lista) {
     <div class="d-flex justify-content-end">
-      <button class="btn btn-success" (click)="mostrar()">Nuevo</button>
+      <button class="btn btn-success" (click)="mostrar()">Nuevo vehículo</button>
     </div>
-    <hr>
-    <app-tabla [data]="data()" [columns]="columnas"></app-tabla>
+    <hr />
+    @if (cargando()) {
+      <p role="status">Cargando vehículos...</p>
+    }
+    <app-tabla [data]="registrosVisibles()" [columns]="columnas"></app-tabla>
   } @else {
     <div class="d-flex justify-content-start">
       <button class="btn btn-primary" (click)="mostrar()">Regresar</button>
     </div>
-    <hr>
-    <app-formulario [fields]="campos" (submitForm)="guardar($event)"></app-formulario>
+    <hr />
+    <app-formulario
+      [fields]="campos"
+      [resetKey]="resetKey()"
+      (submitForm)="guardar($event)"
+    ></app-formulario>
   }
 </div>

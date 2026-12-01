@@ -1,155 +1,33 @@
-# Tallermecanico
+# Taller Mecánico
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.2.
+Aplicación Angular para registrar clientes, consultar mecánicos, vehículos y servicios del taller.
 
-## Información general
-
-Tallermecanico es una aplicación web para gestionar mecánicos, vehículos y órdenes de taller.
-
-**Persistencia de datos:** la API local guarda mecánicos, vehículos y órdenes de servicio en `server/mecanicos.json`, `server/vehiculos.json` y `server/ordenes.json`. Los datos permanecen después de reiniciar el servidor.
-
-## Development server
-
-To start a local development server, run:
+## Ejecutar
 
 ```bash
-ng serve
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+La aplicación se sirve en `http://localhost:4200/`.
 
-## API local
+El repositorio conserva además un servidor Express independiente. Se puede iniciar con `npm run start:api` y queda disponible en `http://localhost:3000/api`; la aplicación Angular descrita aquí continúa usando la API externa indicada abajo.
 
-En una terminal, inicia la API con:
+## API
 
-```bash
-npm run start:api
-```
+La aplicación usa la API indicada por el curso: `http://vmi3607581.contaboserver.net/taller`.
 
-La API queda disponible en `http://localhost:3000/api`. Inicia Angular en otra terminal con `npm start`.
+| Método | Ruta              | Uso                                                                                               |
+| ------ | ----------------- | ------------------------------------------------------------------------------------------------- |
+| GET    | `/lista`          | Consultar mecánicos                                                                               |
+| POST   | `/nuevo_cliente`  | Registrar cliente (`nombre`, `apellido`, `telefono`, `email`)                                     |
+| GET    | `/vehiculos`      | Consultar vehículos                                                                               |
+| POST   | `/nuevo_vehiculo` | Registrar vehículo (`marca`, `modelo`, `anho`, `id_cliente`)                                      |
+| GET    | `/servicios`      | Consultar servicios                                                                               |
+| POST   | `/nuevo_servicio` | Registrar servicio (`idvehículo`, `idmecanico`, `costo`, `descripcion`, `estado`, `fechaingreso`) |
 
-## Code scaffolding
+La pantalla de servicios permite filtrar los registros por vehículo. La tabla de vehículos oculta los registros que ya estaban en la API al abrir la vista y muestra los nuevos registros de la sesión; esta presentación no elimina datos del servidor. Al crear un servicio se envía la fecha de ingreso y se puede incluir una fecha de salida. La API actual no permite actualizar registros de servicio, así que las fechas de salida y cambios de estado se guardan en `localStorage` y solo aparecen en el navegador actual.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+La pantalla de mecánicos permite agregar y eliminar registros localmente. La API documentada no ofrece endpoints para crear o eliminar mecánicos, por lo que estos cambios y los mecánicos ocultos se guardan en `localStorage`; no modifican los datos del servidor y no se comparten con otros navegadores. La API tampoco incluye consulta de clientes. Al registrar un cliente, la interfaz muestra el ID si la respuesta lo incluye; si no, hay que solicitarlo al responsable antes de registrar un vehículo.
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-
-## Configuracion del VPS
-
-Reemplaza `<IP_DEL_VPS>` por la direccion del servidor. No guardes contrasenas ni tokens en este documento, en el repositorio ni en comandos que queden en el historial del shell.
-
-### Crear el usuario administrador
-
-Conectate inicialmente con la cuenta administrativa del VPS:
-
-```bash
-ssh root@<IP_DEL_VPS>
-adduser sergio
-usermod -aG sudo sergio
-groups sergio
-```
-
-Luego conecta con el usuario nuevo:
-
-```bash
-ssh sergio@<IP_DEL_VPS>
-```
-
-### Firewall
-
-Instala y configura UFW antes de habilitarlo, para no perder el acceso SSH:
-
-```bash
-sudo apt update
-sudo apt install -y ufw
-sudo ufw allow OpenSSH
-sudo ufw allow 80/tcp
-sudo ufw status
-sudo ufw enable
-sudo ufw status
-```
-
-### Instalar herramientas y servicios
-
-```bash
-sudo apt install -y git curl wget unzip zip nano htop vim \
-  software-properties-common ca-certificates gnupg
-sudo apt install -y nginx mariadb-server
-sudo mysql_secure_installation
-```
-
-Instala PHP 8.4 y sus extensiones de la misma version:
-
-```bash
-sudo apt install -y php8.4 php8.4-fpm php8.4-cli php8.4-mysql \
-  php8.4-xml php8.4-mbstring php8.4-curl php8.4-zip php8.4-intl \
-  php8.4-bcmath php8.4-gd
-```
-
-Si el proyecto requiere otra version de PHP, cambia el numero de version de forma consistente en todos los paquetes. No mezcles extensiones de PHP 8.3 con PHP 8.4.
-
-### Crear la base de datos MariaDB
-
-Entra en MariaDB con una cuenta administrativa y crea un usuario de aplicacion con una contrasena unica y segura:
-
-```sql
-CREATE DATABASE restaurante;
-CREATE USER 'ci4_user'@'localhost' IDENTIFIED BY '<CONTRASENA_SEGURA>';
-GRANT SELECT, INSERT, UPDATE, DELETE ON restaurante.* TO 'ci4_user'@'localhost';
-FLUSH PRIVILEGES;
-```
-
-Importa el volcado desde el servidor, sustituyendo la ruta por la ubicacion real del archivo:
-
-```bash
-mysql -u root -p restaurante < /ruta/a/restaurante.sql
-```
-
-Para retirar los permisos del usuario de aplicacion sobre esa base de datos:
-
-```sql
-REVOKE ALL PRIVILEGES ON restaurante.* FROM 'ci4_user'@'localhost';
-FLUSH PRIVILEGES;
-```
-
-No uses la cuenta `root` de MariaDB desde la aplicacion. No compartas credenciales ni tokens de GitHub en documentos o repositorios. Si un token ya fue publicado, revocalo y crea uno nuevo.
+La API actualmente responde por HTTP, no por HTTPS. El acceso desde `npm start` funciona; para publicar esta aplicación en un sitio HTTPS, el servidor de la API debe habilitar HTTPS o proporcionar un proxy seguro.

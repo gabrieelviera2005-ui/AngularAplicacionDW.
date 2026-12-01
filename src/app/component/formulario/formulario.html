@@ -1,24 +1,45 @@
-<form [formGroup]="form()" (ngSubmit)="onSubmit()" class="form-container">
+<form [formGroup]="form()" (ngSubmit)="onSubmit()" class="form-container" autocomplete="off">
   @for (field of fields(); track field.key) {
     <div class="form-group">
       <label [for]="field.key">{{ field.label }}</label>
       @if (field.type === 'select') {
-        <select [id]="field.key" [formControlName]="field.key" class="form-control">
+        <select
+          [id]="field.key"
+          [formControlName]="field.key"
+          class="form-control"
+          autocomplete="off"
+        >
           <option value="">Seleccione una opción</option>
-          @for (opt of field.options ?? []; track opt.value) {
+          @for (opt of field.options ?? []; track $index) {
             <option [value]="opt.value">{{ opt.label }}</option>
           }
         </select>
+      } @else if (field.type === 'textarea') {
+        <textarea
+          [id]="field.key"
+          [formControlName]="field.key"
+          class="form-control"
+          autocomplete="off"
+          rows="3"
+          [placeholder]="field.placeholder || ''"
+        ></textarea>
       } @else {
-        <input class="form-control" [id]="field.key"
-          [type]="field.type || 'text'" [formControlName]="field.key"
-          [placeholder]="field.placeholder || ''" />
+        <input
+          class="form-control"
+          [id]="field.key"
+          [type]="field.type || 'text'"
+          [formControlName]="field.key"
+          autocomplete="off"
+          [placeholder]="field.placeholder || ''"
+          [min]="field.min ?? null"
+          [step]="field.step ?? null"
+        />
       }
       @if (form().get(field.key)?.invalid && form().get(field.key)?.touched) {
         <small class="error-text">Este campo es requerido.</small>
       }
     </div>
   }
-  <br><br>
+  <br /><br />
   <button class="btn btn-success" type="submit" [disabled]="form().invalid">Guardar</button>
 </form>

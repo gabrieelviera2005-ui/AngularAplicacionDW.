@@ -1,26 +1,33 @@
 <app-menu [activo]="1"></app-menu>
 <div class="container">
+  <h1 class="my-4">Mecánicos</h1>
   @if (mensaje(); as aviso) {
-    <div [class]="aviso.tipo">{{ aviso.texto }}</div>
+    <div class="alert alert-danger" role="alert">{{ aviso }}</div>
   }
-  @if (lista) {
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-success" (click)="mostrar()">Nuevo</button>
-    </div>
-    <hr>
-    <ng-template #misAcciones let-mecanico>
-      <button class="btn btn-danger" (click)="eliminarRegistro(mecanico.id)" title="Eliminar">
-        Eliminar
-      </button>
-    </ng-template>
-    <app-tabla [data]="data()" [columns]="columnasUsuarios" [actionTemplate]="misAcciones">
-    </app-tabla>
-  } @else {
-    <div class="d-flex justify-content-start">
-      <button class="btn btn-primary" (click)="mostrar()">Regresar</button>
-    </div>
-    <hr>
-    <app-formulario [fields]="camposMecanico()" (submitForm)="guardarMecanico($event)">
-    </app-formulario>
+  @if (cargando()) {
+    <p role="status">Cargando mecánicos...</p>
   }
+  <div class="d-flex justify-content-end mb-3">
+    <button class="btn btn-success" type="button" (click)="agregar()">
+      {{ mostrarFormulario() ? 'Cancelar' : 'Nuevo mecánico' }}
+    </button>
+  </div>
+  @if (mostrarFormulario()) {
+    <app-formulario
+      [fields]="campos"
+      [resetKey]="resetKey()"
+      (submitForm)="guardar($event)"
+    ></app-formulario>
+  }
+  <app-tabla
+    [data]="data()"
+    [columns]="columnasMecanicos"
+    [actionTemplate]="acciones"
+  ></app-tabla>
+
+  <ng-template #acciones let-mecanico>
+    <button class="btn btn-sm btn-danger" type="button" (click)="eliminar(mecanico)">
+      Eliminar
+    </button>
+  </ng-template>
 </div>
