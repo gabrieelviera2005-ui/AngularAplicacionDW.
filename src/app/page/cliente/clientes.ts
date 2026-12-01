@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { FormField, Formulario } from '../../component/formulario/formulario';
 import { Menu } from '../../component/menu/menu';
+import { Tabla } from '../../component/tabla/tabla';
 import { ApiId, ApiServiceTs, FormData } from '../../service/api-service';
 
 function isApiId(value: unknown): value is ApiId {
@@ -31,13 +32,14 @@ function readClientId(response: unknown): ApiId | undefined {
 }
 
 @Component({
-  imports: [Menu, Formulario],
+  imports: [Menu, Formulario,Tabla],
   selector: 'app-clientes',
   templateUrl: './clientes.html',
 })
 export class Clientes {
   resetKey = signal(0);
   mensaje = signal<{ texto: string; tipo: 'success' | 'warning' | 'danger' } | null>(null);
+  data = signal<any[]>([]);
 
   campos: FormField[] = [
     { key: 'nombre', label: 'Nombre', type: 'text' },
@@ -46,7 +48,29 @@ export class Clientes {
     { key: 'email', label: 'Correo electrónico', type: 'email' },
   ];
 
+  columnas = [    
+    { key: 'nombre', header: 'Nombre' },
+    { key: 'apellido', header: 'Apodo' },
+    { key: 'telefono', header: 'Telefono' },
+  ];
+
   constructor(private readonly apiService: ApiServiceTs) {}
+
+    ngOnInit(): void {
+      this.cargar();
+    }
+  
+   cargar(){
+    this.apiService.getClientes().subscribe({
+      next: (result) => {
+        console.log(result);
+        this.data.set(result);
+      },
+      error: (err) => {
+        console.log(err);
+      }
+    });
+  }
 
   guardar(datos: FormData): void {
     this.apiService.guardarCliente(datos).subscribe({

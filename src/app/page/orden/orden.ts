@@ -92,7 +92,7 @@ export class Orden implements OnInit {
 
   campos = computed<FormField[]>(() => [
     {
-      key: 'idvehículo',
+      key: 'idvehiculo',
       label: 'Vehículo',
       type: 'select',
       options: this.vehiculos().map((vehiculo) => ({

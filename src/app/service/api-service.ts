@@ -63,6 +63,11 @@ export class ApiServiceTs {
     return this.http.get<MecanicoRegistro[]>(`${this.apiUrl}/lista`);
   }
 
+  getClientes() {
+    return this.http.get<MecanicoRegistro[]>(`${this.apiUrl}/clientes`);
+  }
+
+
   guardarCliente(datos: FormData) {
     return this.http.post<unknown>(`${this.apiUrl}/nuevo_cliente`, datos);
   }
