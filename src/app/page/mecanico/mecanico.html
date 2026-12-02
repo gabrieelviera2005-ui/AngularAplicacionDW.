@@ -19,15 +19,5 @@
       (submitForm)="guardar($event)"
     ></app-formulario>
   }
-  <app-tabla
-    [data]="data()"
-    [columns]="columnasMecanicos"
-    [actionTemplate]="acciones"
-  ></app-tabla>
-
-  <ng-template #acciones let-mecanico>
-    <button class="btn btn-sm btn-danger" type="button" (click)="eliminar(mecanico)">
-      Eliminar
-    </button>
-  </ng-template>
+  <app-tabla [data]="data()" [columns]="columnasMecanicos"></app-tabla>
 </div>

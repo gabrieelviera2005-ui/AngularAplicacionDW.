@@ -1,4 +1,4 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormField, Formulario } from '../../component/formulario/formulario';
 import { Menu } from '../../component/menu/menu';
 import { Tabla } from '../../component/tabla/tabla';
@@ -15,11 +15,6 @@ export class Vehiculo implements OnInit {
   cargando = signal(true);
   resetKey = signal(0);
   mensaje = signal<{ texto: string; tipo: 'success' | 'danger' } | null>(null);
-  private readonly idsIniciales = signal<Set<string>>(new Set());
-  private historialInicialCargado = false;
-  registrosVisibles = computed(() =>
-    this.data().filter((vehiculo) => !this.idsIniciales().has(String(vehiculo.id))),
-  );
 
   columnas = [
     { key: 'id', header: 'ID' },
@@ -46,10 +41,6 @@ export class Vehiculo implements OnInit {
     this.cargando.set(true);
     this.apiService.getVehiculos().subscribe({
       next: (result: VehiculoRegistro[]) => {
-        if (!this.historialInicialCargado) {
-          this.idsIniciales.set(new Set(result.map((vehiculo) => String(vehiculo.id))));
-          this.historialInicialCargado = true;
-        }
         this.data.set(result);
         this.cargando.set(false);
       },

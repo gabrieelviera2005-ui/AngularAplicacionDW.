@@ -11,8 +11,8 @@ describe('Vehiculo', () => {
 
   beforeEach(async () => {
     vehiculosResponse = [
-      { id: 2, marca: 'Toyota', modelo: 'Corolla', anho: 1886, id_cliente: 2 },
-      { id: 2, marca: 'Toyota', modelo: 'Corolla', anho: 1886, id_cliente: 2 },
+      { id: 10, marca: 'Toyota', modelo: 'Corolla', anho: 1886, id_cliente: 2 },
+      { id: 11, marca: 'Toyota', modelo: 'Corolla', anho: 1886, id_cliente: 2 },
     ];
     await TestBed.configureTestingModule({
       imports: [Vehiculo],
@@ -34,11 +34,11 @@ describe('Vehiculo', () => {
     expect(component).toBeTruthy();
   });
 
-  it('hides vehicles already in the API from the table', () => {
-    expect(component.registrosVisibles()).toEqual([]);
+  it('shows vehicles already present in the API', () => {
+    expect(component.data()).toEqual(vehiculosResponse);
   });
 
-  it('shows vehicles created after the initial API load', () => {
+  it('shows new vehicles after refreshing the API list', () => {
     const newVehicle = {
       id: 3,
       marca: 'Honda',
@@ -50,6 +50,6 @@ describe('Vehiculo', () => {
 
     component.cargar();
 
-    expect(component.registrosVisibles()).toEqual([newVehicle]);
+    expect(component.data()).toEqual(vehiculosResponse);
   });
 });

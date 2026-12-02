@@ -5,7 +5,6 @@ import { ApiServiceTs, FormData, MecanicoRegistro } from '../../service/api-serv
 import { FormField, Formulario } from '../../component/formulario/formulario';
 
 const MECANICOS_LOCALES_KEY = 'taller-mecanicos-locales';
-const MECANICOS_ELIMINADOS_KEY = 'taller-mecanicos-eliminados';
 
 function readStoredArray(key: string): unknown[] {
   try {
@@ -44,15 +43,12 @@ export class Mecanico implements OnInit {
     this.cargando.set(true);
     this.apiService.getMecanicos().subscribe({
       next: (result: MecanicoRegistro[]) => {
-        const eliminados = new Set(
-          readStoredArray(MECANICOS_ELIMINADOS_KEY).map((id) => String(id)),
-        );
         const locales = readStoredArray(MECANICOS_LOCALES_KEY)
           .filter((item): item is MecanicoRegistro =>
             item !== null && typeof item === 'object',
           );
         this.data.set([
-          ...result.filter((mecanico) => !eliminados.has(String(mecanico.id))),
+          ...result,
           ...locales,
         ]);
         this.cargando.set(false);
@@ -96,26 +92,4 @@ export class Mecanico implements OnInit {
     this.cargar();
   }
 
-  eliminar(mecanico: MecanicoRegistro): void {
-    if (!window.confirm(`¿Eliminar a ${mecanico.nombre} ${mecanico.apellido}?`)) {
-      return;
-    }
-
-    const locales = readStoredArray(MECANICOS_LOCALES_KEY).filter(
-      (item) =>
-        item === null ||
-        typeof item !== 'object' ||
-        String((item as Record<string, unknown>)['id']) !== String(mecanico.id),
-    );
-    localStorage.setItem(MECANICOS_LOCALES_KEY, JSON.stringify(locales));
-
-    if (Number(mecanico.id) >= 0) {
-      const eliminados = readStoredArray(MECANICOS_ELIMINADOS_KEY);
-      localStorage.setItem(
-        MECANICOS_ELIMINADOS_KEY,
-        JSON.stringify([...new Set([...eliminados.map(String), String(mecanico.id)])]),
-      );
-    }
-    this.cargar();
-  }
 }
